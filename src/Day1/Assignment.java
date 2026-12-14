@@ -16,6 +16,7 @@ public class Assignment implements Comparable<Assignment> {
     private String title;
     private int daysUntilDue;
     private int hours;          // estimated hours of work
+    private int pity;
     // Part B: add a field here to save (cache) the priority.
 
     // ---------------------------------------------------------------
@@ -34,31 +35,37 @@ public class Assignment implements Comparable<Assignment> {
     public Assignment(String course, String title, int daysUntilDue, int hours) {
         // TODO 1: throw an IllegalArgumentException if course or title is null,
         //         or if daysUntilDue or hours is negative.
+        if (course == null || title == null || daysUntilDue < 0 || hours < 0) throw new IllegalArgumentException();
 
         // TODO 2: save the four parameters into the fields.
+        this.course = course;
+        this.title = title;
+        this.daysUntilDue = daysUntilDue;
+        this.hours = hours;
 
         // Part B TODO: call computePriority(...) ONE time and save the result.
+        this.pity = computePriority(daysUntilDue, hours);
     }
 
     public String getCourse() {
-        return null;   // TODO
+        return course;   // TODO
     }
 
     public String getTitle() {
-        return null;   // TODO
+        return title;   // TODO
     }
 
     public int getDaysUntilDue() {
-        return 0;      // TODO
+        return daysUntilDue;      // TODO
     }
 
     public int getHours() {
-        return 0;      // TODO
+        return hours;      // TODO
     }
 
     /** Part A: return daysUntilDue.  Part B: return the cached priority. */
     public int getPriority() {
-        return 0;      // TODO
+        return pity;      // TODO
     }
 
     /**
@@ -68,7 +75,9 @@ public class Assignment implements Comparable<Assignment> {
      */
     @Override
     public int compareTo(Assignment other) {
-        return 0;      // TODO
+        if (this.getPriority() < other.getPriority()) return -1;
+        else if (this.getPriority() > other.getPriority()) return 1;
+        else return 0;
     }
 
     // PROVIDED

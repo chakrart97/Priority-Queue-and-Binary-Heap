@@ -1,5 +1,7 @@
 package Day2;
 
+import java.util.NoSuchElementException;
+
 /**
  * A minimum priority queue built on a binary heap.
  *
@@ -25,24 +27,41 @@ public class MyMinPQ<Key extends Comparable<Key>> {
 
     /** Is the priority queue empty? */
     public boolean isEmpty() {
-        return false;  // TODO (Step 1)
+        return n == 0;
     }
 
     /** Number of keys in the priority queue. */
     public int size() {
-        return -1;     // TODO (Step 1)
+        return n;     // TODO (Step 1)
     }
 
     /** Return (but do not remove) the smallest key. */
     public Key min() {
         // TODO (Step 1): throw a NoSuchElementException if the heap is empty,
         //                otherwise return the smallest key. Where does it live?
-        return null;
+        if (isEmpty()) throw new NoSuchElementException();
+
+        return pq[1];
     }
 
     /** Add a key: put it at the end, then swim it up. */
     public void insert(Key x) {
         if (n == pq.length - 1) resize(2 * pq.length);   // PROVIDED line: grow when full
+        ++n;
+        pq[n] = x;
+        if (n == 1) return;
+
+        int i = n;
+        while (i > 1) {
+            if (pq[i/2].compareTo(x) > 0) {
+                Key temp = pq[i/2];
+                pq[i/2] = x;
+                pq[i] = temp;
+            } else {
+                break;
+            }
+            i /= 2;
+        }
         // TODO (Step 2):
         //   1. add one to n
         //   2. put x at the end of the heap (index n)
@@ -59,13 +78,61 @@ public class MyMinPQ<Key extends Comparable<Key>> {
         //   4. sink the new root
         //   5. set pq[n + 1] = null so the old key is not left behind
         //   6. return the key you saved in step 1
-        return null;
+        if (isEmpty()) throw new NoSuchElementException();
+        Key small = pq[1];
+        pq[1] = pq[n];
+        pq[n] = small;
+        --n;
+        if (n == 1) return small;
+        if (n == 2) {
+            if (pq[2].compareTo(pq[1]) < 0) {
+                Key temp = pq[1];
+                pq[1] = pq[2];
+                pq[2] = temp;
+            }
+            return small;
+        }
+        int i = 1;
+        while (2 * i < n) {
+            Key c1 = pq[2 * i], c2 = pq[2 * i + 1];
+            if (c1.compareTo(c2) < 0) {
+                if (c1.compareTo(pq[i]) < 0) {
+                    pq[2 * i] = pq[i];
+                    pq[i] = c1;
+                    i = 2 * i;
+                } else {
+                    break;
+                }
+            } else {
+                if (c2.compareTo(pq[i]) < 0) {
+                    pq[2 * i + 1] = pq[i];
+                    pq[i] = c2;
+                    i = 2 * i + 1;
+                } else {
+                    break;
+                }
+            }
+        }
+        pq[n+1] = null;
+        return small;
     }
 
     /** Move the key at index k UP while it is smaller than its parent. */
     private void swim(int k) {
         // TODO (Step 2): while k is not the root AND its parent is greater than it,
         //                swap k with its parent, then move k up to the parent's index.
+        int i = k;
+        while (i > 1) {
+            Key curr = pq[i];
+            if (pq[i/2].compareTo(curr) > 0) {
+                Key temp = pq[i/2];
+                pq[i/2] = curr;
+                pq[i] = temp;
+            } else {
+                break;
+            }
+            i /= 2;
+        }
     }
 
     /** Move the key at index k DOWN while it is larger than its smaller child. */
@@ -75,6 +142,27 @@ public class MyMinPQ<Key extends Comparable<Key>> {
         //   2. if there is a right child (j < n) and it is smaller, use it instead (j++)
         //   3. if pq[k] is NOT greater than pq[j], stop: heap order is fine
         //   4. otherwise swap k and j, and move k down to j
+        int i = k;
+        while (2 * i < n) {
+            Key c1 = pq[2 * i], c2 = pq[2 * i + 1];
+            if (c1.compareTo(c2) < 0) {
+                if (c1.compareTo(pq[i]) < 0) {
+                    pq[2 * i] = pq[i];
+                    pq[i] = c1;
+                    i = 2 * i;
+                } else {
+                    break;
+                }
+            } else {
+                if (c2.compareTo(pq[i]) < 0) {
+                    pq[2 * i + 1] = pq[i];
+                    pq[i] = c2;
+                    i = 2 * i + 1;
+                } else {
+                    break;
+                }
+            }
+        }
     }
 
     // ===================================================================
@@ -130,5 +218,9 @@ public class MyMinPQ<Key extends Comparable<Key>> {
         printTree(2 * k + 1, depth + 1);
         System.out.println("      ".repeat(depth) + pq[k]);
         printTree(2 * k, depth + 1);
+    }
+
+    public static void main(String[] args) {
+
     }
 }
